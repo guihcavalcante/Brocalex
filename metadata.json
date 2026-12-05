@@ -1,0 +1,6 @@
+{
+  "name": "Sinapse — Aquisição Neuro-Adaptativa de Idiomas",
+  "description": "Plataforma de aquisição de Inglês e Espanhol para falantes de Português baseada em Input Compreensível (i+1), Repetição Espaçada (FSRS/Ebbinghaus), Active Recall, Chunking e Codificação Dupla.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
