@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/engine/fsrs.test.ts src/engine/auditoryDiff.test.ts src/utils/neuralApi.test.ts"
+    "test": "tsx --test src/engine/fsrs.test.ts src/engine/auditoryDiff.test.ts src/utils/neuralApi.test.ts src/utils/theme.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

@@ -1,7 +1,8 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -9,10 +10,15 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #09090b;
-    color: #f4f4f5;
-    letter-spacing: 0.008em;
+    background-color: #F6F8FB;
+    color: #0F172A;
     scroll-behavior: smooth;
+  }
+
+  html.dark {
+    background-color: #0B0E14;
+    color: #F1F5F9;
+    letter-spacing: 0.006em;
   }
 
   h1,
@@ -34,19 +40,39 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes sinapse-wave {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-sinapse-wave {
+  animation: sinapse-wave 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: center;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-radius: 3px;
+  background: #CBD5E1;
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #94A3B8;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #242C3D;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #37435A;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,23 +7,38 @@
     <title>Sinapse — Simulador Neural de Imersão</title>
     <meta
       name="description"
-      content="Simulador Neural de Imersão para aquisição de Inglês e Espanhol com decodificação auditiva pura, produção forçada de Swain, algoritmo FSRS v4.5 e mapa de lacunas cognitivas."
+      content="Simulador Neural de Imersão para aquisição de Inglês e Espanhol com escuta ativa sem texto, produção forçada com âncoras, algoritmo FSRS v4.5 e diagnóstico de fluência."
     />
     <meta property="og:title" content="Sinapse — Simulador Neural de Imersão" />
     <meta
       property="og:description"
-      content="Treino de decodificação auditiva pura, produção forçada com âncoras, FSRS real e análise de interferência do Português."
+      content="Treino de escuta ativa pura, produção guiada com âncoras naturais, revisão inteligente FSRS e análise de interferência do Português."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sinapse_theme_v1');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#09090b] text-zinc-100 antialiased selection:bg-blue-500/30 selection:text-blue-100">
+  <body class="bg-[#F6F8FB] text-slate-900 dark:bg-[#0B0E14] dark:text-slate-100 antialiased selection:bg-blue-500/20 selection:text-blue-900 dark:selection:bg-blue-500/30 dark:selection:text-blue-100 transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
