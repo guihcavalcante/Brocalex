@@ -32,17 +32,27 @@ git push -u origin main
 
 ---
 
-## Conectando o motor Gemini no GitHub Pages
+## Jeito mais fácil: publicar tudo pronto em 1 clique (Render — Grátis)
 
-O **GitHub Pages** hospeda apenas arquivos estáticos (HTML/CSS/JS) e não executa servidores Node.js. A **Fila FSRS**, o **Mapa Cognitivo**, o `localStorage` e o áudio nativo (Web Speech API) rodam 100% no navegador.
+O repositório já inclui o arquivo `render.yaml` (e `Dockerfile` para Cloud Run/Railway) pronto para publicar **o site completo + a API do Gemini segura no servidor** no mesmo endereço:
 
-Para gerar cenários dinâmicos e avaliações via **API do Gemini** no site publicado no GitHub Pages:
+1. Suba este projeto para um repositório no GitHub.
+2. Crie uma conta gratuita em [render.com](https://render.com), clique em **New → Blueprint** e selecione seu repositório.
+3. O Render vai detectar o `render.yaml` automaticamente e pedir apenas o valor da sua **`GEMINI_API_KEY`**.
+4. Clique em **Apply** — em ~2 minutos você terá o site 100% funcional com a chave protegida no servidor.
 
-1. Publique o servidor Express incluído (`server.ts`, usando `npm run start`) em qualquer host Node.js (ex.: Google Cloud Run, Render, Railway ou Fly.io) com as variáveis de ambiente:
-   - `GEMINI_API_KEY`: sua chave da API Gemini
-   - `CORS_ORIGIN`: `https://SEU_USUARIO.github.io` (opcional; padrão `*` nas rotas `/api/*`)
-2. No repositório do GitHub, acesse **Settings → Secrets and variables → Actions → Variables** e crie a variável:
-   - `VITE_API_BASE_URL` = `https://url-do-seu-backend` (sem barra no final)
+---
+
+## Conectando o motor Gemini ao GitHub Pages (opcional)
+
+O **GitHub Pages** hospeda apenas arquivos estáticos (HTML/CSS/JS) e não consegue guardar nem executar chaves secretas em servidor (se uma chave for embutida no build estático, ela fica exposta no navegador de qualquer visitante e o Google bloqueia a chave).
+
+Se quiser acessar o site pela URL do **GitHub Pages** usando o backend que você subiu no Render/Cloud Run/Railway:
+
+1. Copie a URL pública do backend (ex.: `https://sinapse-neural-immersion.onrender.com`).
+2. No repositório do GitHub, acesse **Settings → Secrets and variables → Actions → aba Variables → New repository variable** e crie:
+   - Nome: `VITE_API_BASE_URL`
+   - Valor: `https://sinapse-neural-immersion.onrender.com` (sem barra no final)
 3. Dispare novamente o workflow em **Actions → Deploy Sinapse to GitHub Pages → Run workflow**.
 
 ---
