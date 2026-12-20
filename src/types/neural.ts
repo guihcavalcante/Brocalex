@@ -10,7 +10,9 @@ export type InterferenceCategory =
   | 'falso_cognato'
   | 'vocabulario';
 
-export type SimulatorTab = 'auditory' | 'production' | 'fsrs' | 'diagnostics';
+export type SimulatorTab = 'home' | 'auditory' | 'production' | 'fsrs' | 'diagnostics';
+
+export type StudyTopicId = 'livre' | 'aeroporto' | 'trabalho' | 'cafe' | 'hotel' | 'saude';
 
 export interface AuditoryKeyChunk {
   phrase: string;

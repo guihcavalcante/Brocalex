@@ -84,22 +84,27 @@ async function startServer() {
       return;
     }
 
-    const { language, level, targetChunk, previousDomains } = req.body ?? {};
+    const { language, level, targetChunk, previousDomains, preferredTopic } = req.body ?? {};
     const targetLang = languageNamePt(language);
     const levelDesc = levelSpec(level);
     const avoidDomains = Array.isArray(previousDomains) ? previousDomains.slice(-4).join(', ') : '';
+    const topicHint =
+      typeof preferredTopic === 'string' && preferredTopic.trim() && preferredTopic !== 'livre'
+        ? `Tema escolhido pelo aluno: ${preferredTopic.trim()}. Ambientação obrigatória nesse contexto.`
+        : '';
 
     const interleavingRule =
       typeof targetChunk === 'string' && targetChunk.trim()
         ? `OBRIGATÓRIO (Interleaving FSRS): Incorpore naturalmente o chunk exato "${targetChunk.trim()}" dentro da fala nativa (nativeTranscript), mas em um CONTEXTO COMPLETAMENTE NOVO e inesperado.`
-        : 'Escolha um cenário inédito, tenso e urgente do mundo real (ex.: problema em conexão de aeroporto, disputa de cobrança em hotel, urgência em farmácia/clínica, negociação de prazo crítico com cliente, erro em bilhete de trem, imprevisto em imigração).';
+        : 'Escolha um cenário inédito, realista e envolvente do mundo real (ex.: conexão de aeroporto, conversa em café, check-in em hotel, farmácia/clínica, reunião de trabalho, imprevisto de viagem).';
 
     const prompt = `Você é um motor de neurociência computacional para aquisição de ${targetLang} por falantes nativos de Português do Brasil.
 Nível alvo: ${levelDesc}.
+${topicHint}
 ${interleavingRule}
 ${avoidDomains ? `Evite repetir estes domínios recentes: ${avoidDomains}.` : ''}
 
-Gere UMA micro-situação falada realista e tensa (2 a 3 frases corridas, 22 a 42 palavras no total) falada por um nativo em ${targetLang}.
+Gere UMA micro-situação falada realista (2 a 3 frases corridas, 22 a 42 palavras no total) falada por um nativo em ${targetLang}.
 REGRAS:
 - "settingBriefPt": 1 frase curta em Português descrevendo o cenário SEM revelar o conteúdo exato do que a pessoa fala.
 - "nativeTranscript": fala 100% autêntica em ${targetLang}, com contrações e chunks idiomáticos reais (nunca inglês/espanhol de livro didático).
@@ -107,10 +112,10 @@ REGRAS:
 
     try {
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-3.1-flash-lite',
         contents: prompt,
         config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -188,10 +193,10 @@ Avalie rigorosamente:
 
     try {
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-3.1-flash-lite',
         contents: prompt,
         config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -249,10 +254,14 @@ Avalie rigorosamente:
       return;
     }
 
-    const { language, level, targetChunk, previousDomains } = req.body ?? {};
+    const { language, level, targetChunk, previousDomains, preferredTopic } = req.body ?? {};
     const targetLang = languageNamePt(language);
     const levelDesc = levelSpec(level);
     const avoidDomains = Array.isArray(previousDomains) ? previousDomains.slice(-4).join(', ') : '';
+    const topicHint =
+      typeof preferredTopic === 'string' && preferredTopic.trim() && preferredTopic !== 'livre'
+        ? `Tema escolhido pelo aluno: ${preferredTopic.trim()}. Ambientação obrigatória nesse contexto.`
+        : '';
 
     const anchorRule =
       typeof targetChunk === 'string' && targetChunk.trim()
@@ -261,6 +270,7 @@ Avalie rigorosamente:
 
     const prompt = `Você é um motor de aquisição baseado na Hipótese de Produção Forçada (Output Hypothesis de Merrill Swain) para falantes de Português aprendendo ${targetLang}.
 Nível alvo: ${levelDesc}.
+${topicHint}
 ${avoidDomains ? `Evite repetir estes domínios recentes: ${avoidDomains}.` : ''}
 ${anchorRule}
 
@@ -272,10 +282,10 @@ REGRAS:
 
     try {
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-3.1-flash-lite',
         contents: prompt,
         config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -350,10 +360,10 @@ Analise com precisão cirúrgica e retorne JSON:
 
     try {
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-3.1-flash-lite',
         contents: prompt,
         config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,

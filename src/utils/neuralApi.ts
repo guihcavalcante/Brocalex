@@ -101,6 +101,7 @@ export function fetchAuditoryScenario(params: {
   level: ProficiencyLevel;
   targetChunk?: string;
   previousDomains?: string[];
+  preferredTopic?: string;
 }): Promise<AuditoryScenario> {
   return postJson<AuditoryScenario>('/api/neural/auditory-scenario', params);
 }
@@ -119,6 +120,7 @@ export function fetchOutputChallenge(params: {
   level: ProficiencyLevel;
   targetChunk?: string;
   previousDomains?: string[];
+  preferredTopic?: string;
 }): Promise<ProductionChallenge> {
   return postJson<ProductionChallenge>('/api/neural/output-challenge', params);
 }

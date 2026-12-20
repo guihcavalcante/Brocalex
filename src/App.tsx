@@ -4,6 +4,7 @@ import { AuditoryDecodingView } from './components/AuditoryDecodingView';
 import { CognitiveMapView } from './components/CognitiveMapView';
 import { ForcedProductionView } from './components/ForcedProductionView';
 import { FsrsQueueView } from './components/FsrsQueueView';
+import { HomeHubView } from './components/HomeHubView';
 import {
   computeCognitiveDiagnostics,
   getSortedFsrsQueue,
@@ -21,6 +22,7 @@ import type {
   ProductionEvaluation,
   ProficiencyLevel,
   SimulatorTab,
+  StudyTopicId,
 } from './types/neural';
 import { loadNeuralState, saveNeuralState } from './utils/neuralStorage';
 import {
@@ -30,10 +32,11 @@ import {
 } from './utils/theme';
 
 const NAV_TABS: Array<{ id: SimulatorTab; label: string }> = [
-  { id: 'auditory', label: 'Escuta Ativa' },
-  { id: 'production', label: 'Fala & Escrita' },
-  { id: 'fsrs', label: 'Revisão FSRS' },
-  { id: 'diagnostics', label: 'Meu Progresso' },
+  { id: 'home', label: 'Início' },
+  { id: 'auditory', label: 'Escuta' },
+  { id: 'production', label: 'Fala' },
+  { id: 'fsrs', label: 'Revisão' },
+  { id: 'diagnostics', label: 'Progresso' },
 ];
 
 const LEVEL_OPTIONS: Array<{ value: ProficiencyLevel; label: string; title: string }> = [
@@ -45,8 +48,10 @@ const LEVEL_OPTIONS: Array<{ value: ProficiencyLevel; label: string; title: stri
 export default function App() {
   const [state, setState] = useState<NeuralAppState>(() => loadNeuralState());
   const [theme, setTheme] = useState<ThemeMode>(() => loadThemeFromBrowser());
-  const [activeTab, setActiveTab] = useState<SimulatorTab>('auditory');
+  const [activeTab, setActiveTab] = useState<SimulatorTab>('home');
+  const [selectedTopic, setSelectedTopic] = useState<StudyTopicId>('livre');
   const [interleavedCard, setInterleavedCard] = useState<FsrsGapCard | null>(null);
+  const [pendingAiGen, setPendingAiGen] = useState(false);
   const [recentDomains, setRecentDomains] = useState<string[]>([]);
 
   useEffect(() => {
@@ -65,6 +70,7 @@ export default function App() {
 
   const handleLanguageChange = (language: LanguageCode) => {
     setInterleavedCard(null);
+    setPendingAiGen(false);
     setState((prev) => ({ ...prev, language }));
   };
 
@@ -72,10 +78,34 @@ export default function App() {
     setState((prev) => ({ ...prev, level }));
   };
 
+  const handleNavigateTab = (tab: SimulatorTab) => {
+    setPendingAiGen(false);
+    setActiveTab(tab);
+  };
+
+  const handleStartAuditory = (options?: { generateWithAi?: boolean; card?: FsrsGapCard }) => {
+    setInterleavedCard(options?.card ?? null);
+    setPendingAiGen(Boolean(options?.generateWithAi));
+    setActiveTab('auditory');
+  };
+
+  const handleStartProduction = (options?: { generateWithAi?: boolean; card?: FsrsGapCard }) => {
+    setInterleavedCard(options?.card ?? null);
+    setPendingAiGen(Boolean(options?.generateWithAi));
+    setActiveTab('production');
+  };
+
   const handleStartSmartSimulation = () => {
     const nextDue = sortedQueue.find((item) => item.isDue)?.card ?? null;
-    setInterleavedCard(nextDue);
-    setActiveTab(nextDue?.interferenceType === 'estrutura' ? 'production' : 'auditory');
+    if (nextDue) {
+      setInterleavedCard(nextDue);
+      setPendingAiGen(true);
+      setActiveTab(nextDue.interferenceType === 'estrutura' ? 'production' : 'auditory');
+    } else {
+      setInterleavedCard(null);
+      setPendingAiGen(false);
+      setActiveTab('auditory');
+    }
   };
 
   const handleAuditoryEvaluated = (payload: {
@@ -204,15 +234,15 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F8FB] text-slate-900 dark:bg-[#0B0E14] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-zinc-900 dark:bg-[#0E1117] dark:text-zinc-100 transition-colors duration-200">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md dark:border-[#1E2534] dark:bg-[#0B0E14]/90">
+      <header className="sticky top-0 z-30 border-b border-[#E7E5DF] bg-[#FAF9F6]/90 backdrop-blur-md dark:border-[#232A38] dark:bg-[#0E1117]/90">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
           {/* Zone 1: Brand Wordmark with Custom Neural Wave Mark */}
           <button
             type="button"
-            onClick={() => setActiveTab('auditory')}
-            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-950 dark:text-slate-50 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            onClick={() => handleNavigateTab('home')}
+            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <svg
               viewBox="0 0 32 32"
@@ -237,7 +267,7 @@ export default function App() {
             <span>Sinapse</span>
           </button>
 
-          {/* Zone 2: 4 Human-Clear Single-Line Navigation Links */}
+          {/* Zone 2: 5 Crisp Single-Word Navigation Links */}
           <nav
             aria-label="Navegação principal do estúdio"
             className="hidden md:flex items-center gap-7 text-sm font-medium"
@@ -248,11 +278,11 @@ export default function App() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleNavigateTab(tab.id)}
                   className={`relative py-4.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-blue-600 dark:focus-visible:text-blue-400 ${
                     isActive
-                      ? 'text-slate-950 dark:text-white font-semibold'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                      ? 'text-zinc-950 dark:text-white font-semibold'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -272,22 +302,22 @@ export default function App() {
             <button
               type="button"
               onClick={handleStartSmartSimulation}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 dark:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0E14] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 dark:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#0E1117] whitespace-nowrap shrink-0"
             >
               <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              <span>Treino Inteligente</span>
+              <span>Praticar Agora</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Non-sticky Workspace Control Strip: Language, Level, Theme Toggle & Progress Summary */}
-      <div className="border-b border-slate-200/80 bg-white/70 dark:border-[#1B2230] dark:bg-[#0F131C]/90">
+      <div className="border-b border-[#E7E5DF] bg-white/80 dark:border-[#1E2534] dark:bg-[#121620]/90">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Target Language Switcher */}
             <div
-              className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#232B3B] dark:bg-[#0B0E14]"
+              className="inline-flex items-center gap-0.5 rounded-lg border border-[#E7E5DF] bg-[#F3F1EC] p-0.5 dark:border-[#242C3D] dark:bg-[#0E1117]"
               role="group"
               aria-label="Selecionar idioma que você está praticando"
             >
@@ -296,8 +326,8 @@ export default function App() {
                 onClick={() => handleLanguageChange('en')}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   state.language === 'en'
-                    ? 'bg-white text-slate-950 shadow-xs dark:bg-[#1B2333] dark:text-white'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
+                    ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1E2636] dark:text-white'
+                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                 }`}
               >
                 Inglês
@@ -307,8 +337,8 @@ export default function App() {
                 onClick={() => handleLanguageChange('es')}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   state.language === 'es'
-                    ? 'bg-white text-slate-950 shadow-xs dark:bg-[#1B2333] dark:text-white'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
+                    ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1E2636] dark:text-white'
+                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                 }`}
               >
                 Espanhol
@@ -317,7 +347,7 @@ export default function App() {
 
             {/* CEFR Proficiency Level Switcher */}
             <div
-              className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#232B3B] dark:bg-[#0B0E14]"
+              className="inline-flex items-center gap-0.5 rounded-lg border border-[#E7E5DF] bg-[#F3F1EC] p-0.5 dark:border-[#242C3D] dark:bg-[#0E1117]"
               role="group"
               aria-label="Selecionar nível de dificuldade"
             >
@@ -329,8 +359,8 @@ export default function App() {
                   onClick={() => handleLevelChange(opt.value)}
                   className={`rounded-md px-2.5 py-1.5 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
                     state.level === opt.value
-                      ? 'bg-white font-semibold text-slate-950 shadow-xs dark:bg-[#1B2333] dark:text-white'
-                      : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
+                      ? 'bg-white font-semibold text-zinc-950 shadow-xs dark:bg-[#1E2636] dark:text-white'
+                      : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   }`}
                 >
                   {opt.label}
@@ -340,7 +370,7 @@ export default function App() {
 
             {/* Light / Dark Theme Switcher */}
             <div
-              className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#232B3B] dark:bg-[#0B0E14]"
+              className="inline-flex items-center gap-0.5 rounded-lg border border-[#E7E5DF] bg-[#F3F1EC] p-0.5 dark:border-[#242C3D] dark:bg-[#0E1117]"
               role="group"
               aria-label="Alternar tema visual entre claro e escuro"
             >
@@ -350,8 +380,8 @@ export default function App() {
                 aria-pressed={theme === 'light'}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   theme === 'light'
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                    ? 'bg-white text-zinc-950 shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                 }`}
               >
                 <Sun className="h-3.5 w-3.5" aria-hidden="true" />
@@ -363,8 +393,8 @@ export default function App() {
                 aria-pressed={theme === 'dark'}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   theme === 'dark'
-                    ? 'bg-[#1B2333] text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                    ? 'bg-[#1E2636] text-white shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                 }`}
               >
                 <Moon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -374,23 +404,23 @@ export default function App() {
           </div>
 
           {/* Clean Zero-Pill Live Learning Summary */}
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
             <button
               type="button"
-              onClick={() => setActiveTab('fsrs')}
+              onClick={() => handleNavigateTab('fsrs')}
               className="font-mono tabular-nums font-medium text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors"
             >
               {diagnostics.dueCriticalCount}{' '}
               {diagnostics.dueCriticalCount === 1 ? 'revisão pendente' : 'revisões pendentes'}
             </button>
-            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
               ·
             </span>
-            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+            <span className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
               Memória {diagnostics.avgRetentionPct}%
             </span>
             <span
-              className="hidden sm:inline text-slate-300 dark:text-slate-700"
+              className="hidden sm:inline text-zinc-300 dark:text-zinc-700"
               aria-hidden="true"
             >
               ·
@@ -401,20 +431,20 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile Nav Links */}
+        {/* Mobile Nav Links — 5 crisp single-word tabs that fit 390px cleanly */}
         <nav
           aria-label="Navegação móvel"
-          className="flex md:hidden items-center justify-between gap-1 overflow-x-auto border-t border-slate-200/80 px-3 py-2 dark:border-[#1B2230]"
+          className="grid grid-cols-5 gap-1 border-t border-[#E7E5DF] px-2.5 py-2 md:hidden dark:border-[#1E2534]"
         >
           {NAV_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`rounded-lg px-2.5 py-2 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+              onClick={() => handleNavigateTab(tab.id)}
+              className={`rounded-lg px-1.5 py-2 text-center text-[11px] font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-blue-600 text-white dark:bg-blue-500 dark:text-slate-950 font-semibold'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-[#171E2C] dark:hover:text-slate-100'
+                  ? 'bg-blue-600 text-white dark:bg-blue-500 dark:text-zinc-950 font-semibold'
+                  : 'text-zinc-600 hover:bg-[#F3F1EC] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#1B2230] dark:hover:text-zinc-100'
               }`}
             >
               {tab.label}
@@ -425,10 +455,26 @@ export default function App() {
 
       {/* Main Studio Workspace */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        {activeTab === 'home' && (
+          <HomeHubView
+            state={state}
+            selectedTopic={selectedTopic}
+            onSelectTopic={setSelectedTopic}
+            onStartAuditory={handleStartAuditory}
+            onStartProduction={handleStartProduction}
+            onOpenFsrs={() => handleNavigateTab('fsrs')}
+            onOpenProgress={() => handleNavigateTab('diagnostics')}
+          />
+        )}
+
         {activeTab === 'auditory' && (
           <AuditoryDecodingView
             language={state.language}
             level={state.level}
+            selectedTopic={selectedTopic}
+            onSelectTopic={setSelectedTopic}
+            autoGenerateWithAi={pendingAiGen}
+            onConsumeAutoGenerate={() => setPendingAiGen(false)}
             interleavedCard={interleavedCard}
             recentDomains={recentDomains}
             onClearInterleavedCard={() => setInterleavedCard(null)}
@@ -441,6 +487,10 @@ export default function App() {
           <ForcedProductionView
             language={state.language}
             level={state.level}
+            selectedTopic={selectedTopic}
+            onSelectTopic={setSelectedTopic}
+            autoGenerateWithAi={pendingAiGen}
+            onConsumeAutoGenerate={() => setPendingAiGen(false)}
             interleavedCard={interleavedCard}
             recentDomains={recentDomains}
             onClearInterleavedCard={() => setInterleavedCard(null)}
@@ -453,14 +503,8 @@ export default function App() {
           <FsrsQueueView
             language={state.language}
             queue={state.fsrsQueue}
-            onTestInAuditory={(card) => {
-              setInterleavedCard(card);
-              setActiveTab('auditory');
-            }}
-            onTestInProduction={(card) => {
-              setInterleavedCard(card);
-              setActiveTab('production');
-            }}
+            onTestInAuditory={(card) => handleStartAuditory({ card, generateWithAi: true })}
+            onTestInProduction={(card) => handleStartProduction({ card, generateWithAi: true })}
             onRateCard={handleRateFsrsCard}
             onDeleteCard={handleDeleteFsrsCard}
           />
@@ -469,16 +513,16 @@ export default function App() {
         {activeTab === 'diagnostics' && (
           <CognitiveMapView
             state={state}
-            onJumpToFsrs={() => setActiveTab('fsrs')}
+            onJumpToFsrs={() => handleNavigateTab('fsrs')}
           />
         )}
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-slate-200/80 bg-white/60 dark:border-[#1A2130] dark:bg-[#0D1017]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-slate-500 dark:text-slate-400 sm:px-6">
+      <footer className="border-t border-[#E7E5DF] bg-white/70 dark:border-[#1E2534] dark:bg-[#10141D]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-zinc-500 dark:text-zinc-400 sm:px-6">
           <p>
-            <span className="font-display font-semibold text-slate-800 dark:text-slate-200">
+            <span className="font-display font-semibold text-zinc-800 dark:text-zinc-200">
               Sinapse
             </span>{' '}
             · Estúdio de imersão real em Inglês e Espanhol
